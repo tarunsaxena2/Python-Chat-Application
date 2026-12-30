@@ -13,8 +13,10 @@ CERT = os.path.join(FOLDER, "cert.pem")
 KEY = os.path.join(FOLDER, "key.pem")
 
 
-async def page(request):
-    return web.FileResponse(os.path.join(FOLDER, "web", "index.html"))
+def page(filename):
+    async def handler(request):
+        return web.FileResponse(os.path.join(FOLDER, "web", filename))
+    return handler
 
 
 async def chat(request):
@@ -62,7 +64,8 @@ def main():
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     tls.load_cert_chain(CERT, KEY)  # HTTPS, so passwords are not sent in plain text
     app = web.Application()
-    app.add_routes([web.get("/", page), web.get("/ws", chat)])
+    app.add_routes([web.get("/", page("home.html")), web.get("/chat", page("index.html")),
+                    web.get("/photo", page("tarun.webp")), web.get("/ws", chat)])
     web.run_app(app, host=host, port=8443, ssl_context=tls)
 
 

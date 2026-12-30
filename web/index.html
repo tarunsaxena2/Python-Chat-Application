@@ -22,7 +22,6 @@ button:hover { filter: brightness(1.1); }
 #login { margin: auto; display: grid; gap: 12px; width: min(340px, 100%); padding: 28px;
   border-top: 4px solid var(--accent); }
 #login h1 { font-size: 1.6rem; }
-#login button[value=signup] { background: none; color: var(--ink); border-color: var(--line); }
 #error { color: #c0392b; }
 #app { margin: auto; width: min(900px, 100%); height: 100%; display: flex; flex-direction: column; overflow: hidden; }
 header { padding: 10px 16px; color: #fff; background: var(--bar);
@@ -55,9 +54,10 @@ header h2 { font-size: 1.15rem; }
   <h1>Python Chat</h1>
   <input id="name" placeholder="Name" required>
   <input id="password" type="password" placeholder="Password" required>
-  <button value="login">Log in</button>
-  <button value="signup">Sign up</button>
+  <button id="submit" value="login">Log in</button>
+  <a id="switch" href="#signup" style="color: var(--accent)">New here? Sign up</a>
   <div id="error"></div>
+  <a href="/" style="color: var(--accent)">Back to home</a>
 </form>
 <main id="app" hidden>
   <header>
@@ -147,11 +147,23 @@ function handle(line) {
   else { show(line); if (kind(line) === "private" && !line.includes(`(private) ${myName} -> `)) notify(); }
 }
 
+// /chat#signup shows the sign up form, anything else shows log in
+function setMode() {
+  const signup = location.hash === "#signup";
+  $("submit").value = signup ? "signup" : "login";
+  $("submit").textContent = signup ? "Sign up" : "Log in";
+  $("switch").href = signup ? "#login" : "#signup";
+  $("switch").textContent = signup ? "Have an account? Log in" : "New here? Sign up";
+  $("error").textContent = "";
+}
+window.addEventListener("hashchange", setMode);
+setMode();
+
 $("login").onsubmit = event => {
   event.preventDefault();
   if (ws) ws.close();
   $("error").textContent = "";
-  const request = { action: event.submitter?.value || "login", name: $("name").value, password: $("password").value };
+  const request = { action: $("submit").value, name: $("name").value, password: $("password").value };
   const socket = ws = new WebSocket(`wss://${location.host}/ws`);
   socket.onopen = () => socket.send(JSON.stringify(request));
   socket.onmessage = e => handle(e.data);

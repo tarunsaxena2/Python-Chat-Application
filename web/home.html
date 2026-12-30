@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Chat Application</title>
+<!-- colours are variables: change them in :root -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root { color-scheme: light dark; --indigo:#2a2378; --violet:#5746d9; --coral:#ff6b5e; --teal:#12b5a5; --amber:#f5a623;
+  --page:#fbfbff; --card:#fff; --ink:#17152e; --muted:#5d5b78; --line:#e6e4f4; }
+@media (prefers-color-scheme: dark) { :root { --page:#100e24; --card:#19163a; --ink:#eeecff; --muted:#aaa7cc; --line:#2f2a5c; } }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font: 17px/1.65 "Plus Jakarta Sans", system-ui, sans-serif; color: var(--ink); background: var(--page); }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; font-weight: 800; }
+h2 { font-size: 1.8rem; }
+.wrap { max-width: 1000px; margin: auto; padding: 0 20px; }
+nav, .hero { color: #fff; background: var(--indigo); }
+.hero { background: radial-gradient(circle at 85% 20%, #12b5a588, transparent 45%),
+  radial-gradient(circle at 70% 100%, #ff6b5e99, transparent 45%), linear-gradient(135deg, var(--indigo), var(--violet)); }
+nav .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 14px; }
+nav a { color: #fff; text-decoration: none; margin-left: 18px; font-weight: 500; }
+nav a.join { background: var(--coral); color: #1d0d0b; border-radius: 8px; padding: 6px 14px; font-weight: 700; }
+nav a:hover { text-decoration: underline; }
+.hero .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 48px; padding-block: 72px; }
+.intro { flex: 1 1 420px; }
+h1 { font-size: clamp(2.2rem, 5.5vw, 3.4rem); letter-spacing: -.02em; }
+.hero p { color: #e4e1ff; max-width: 50ch; }
+.button { display: inline-block; margin: 12px 12px 0 0; padding: 12px 24px; border-radius: 10px; font-weight: 700;
+  text-decoration: none; background: var(--coral); color: #1d0d0b; }
+.button:hover { filter: brightness(1.08); }
+.outline { background: none; color: #fff; border: 2px solid #ffffff66; }
+.demo { flex: 1 1 280px; background: var(--card); color: var(--ink); border-radius: 18px; padding: 18px;
+  display: flex; flex-direction: column; gap: 10px; box-shadow: 0 24px 60px #0006; }
+.demo b { border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.demo span { align-self: flex-start; padding: 8px 14px; border-radius: 4px 14px 14px; background: #5746d91f; }
+.demo span.mine { align-self: flex-end; border-radius: 14px 4px 14px 14px; background: var(--violet); color: #fff; }
+.demo small { color: var(--teal); font-weight: 700; }
+section { padding: 64px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 24px; }
+.grid div { --c: var(--violet); background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--c);
+  border-radius: 14px; padding: 20px; }
+.grid div:nth-child(3n+2) { --c: var(--teal); }
+.grid div:nth-child(3n) { --c: var(--coral); }
+.grid h3 { font-size: 1.05rem; }
+.grid p { margin: 0; color: var(--muted); }
+.about { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; background: var(--card);
+  border: 1px solid var(--line); border-radius: 18px; padding: 28px; }
+.about img { width: 160px; height: 160px; object-fit: cover; border-radius: 50%; border: 5px solid var(--amber); }
+.about div { flex: 1; min-width: 240px; }
+section a { color: var(--violet); font-weight: 700; }
+@media (prefers-color-scheme: dark) { section a { color: #a99bff; } }
+footer { padding: 24px 20px; color: var(--muted); border-top: 1px solid var(--line); font-size: .9rem; }
+</style>
+</head>
+<body>
+<nav><div class="wrap"><strong>Python Chat</strong><span><a href="#features">Features</a><a href="#about">About</a><a href="/chat#login">Log in</a><a class="join" href="/chat#signup">Sign up</a></span></div></nav>
+<header class="hero"><div class="wrap"><div class="intro">
+  <h1>Simple, private rooms for your team</h1>
+  <p>A chat application built in Python, with a desktop app and a web version that share the same conversations.</p>
+  <a class="button" href="/chat#signup">Sign up</a>
+  <a class="button outline" href="/chat#login">Log in</a>
+  <a class="button outline" href="https://github.com/tarunsaxena2/Python-Chat-Application">View source on GitHub</a>
+  </div>
+  <div class="demo" aria-label="Example conversation">
+    <b># college</b>
+    <span>Is the project report ready?</span>
+    <span class="mine">Yes, sending it now.</span>
+    <span>Great, thank you!</span>
+    <small>Ravi is typing...</small>
+  </div>
+</div></header>
+<main class="wrap">
+  <section id="features">
+    <h2>Features</h2>
+    <div class="grid">
+      <div><h3>Rooms and private messages</h3><p>Switch rooms, or message one person with /msg.</p></div>
+      <div><h3>Secure sign in</h3><p>Passwords are stored as salted hashes and traffic is encrypted with TLS.</p></div>
+      <div><h3>History</h3><p>Recent room messages are saved and shown by date.</p></div>
+      <div><h3>Edit and delete</h3><p>Correct or remove your last message.</p></div>
+      <div><h3>Live status</h3><p>See who is online and who is typing.</p></div>
+      <div><h3>Admin controls</h3><p>Kick, ban and unban users.</p></div>
+    </div>
+  </section>
+  <section id="about">
+    <h2>About the developer</h2>
+    <div class="about">
+      <img src="/photo" alt="Tarun Saxena">
+      <div>
+        <h3>Tarun Saxena</h3>
+        <p>I built this chat application in Python. I also worked on <a href="https://github.com/tarunsaxena2/smart-cab-booking">Smart Cab Booking</a>, a college project made with React, Node.js, Express, PostgreSQL and Socket.IO.</p>
+        <p><a href="mailto:tarunsaxena923@gmail.com">tarunsaxena923@gmail.com</a><br><a href="https://github.com/tarunsaxena2">github.com/tarunsaxena2</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap">© 2026 Tarun Saxena</footer>
+</body>
+</html>

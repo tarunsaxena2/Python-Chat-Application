@@ -1,66 +1,185 @@
-# Python Chat Application
+<div align="center">
 
-## Description
-This project is a simple chat application developed using Python Socket Programming.
+<img src="docs/banner.svg" alt="Python Chat Application" width="100%">
 
-## Features
-- Client and Server communication
-- Two-way message exchange
-- Simple GUI using Tkinter
-- Socket Programming
+![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![TLS](https://img.shields.io/badge/TLS-encrypted-12B5A5?style=for-the-badge)
+![WebSocket](https://img.shields.io/badge/WebSocket-web_app-5746D9?style=for-the-badge)
+![Tests](https://img.shields.io/badge/pytest-9_tests-FF6B5E?style=for-the-badge&logo=pytest&logoColor=white)
 
-## Files
-- server.py
-- client.py
-- layout.py
-- main.py
+[Screenshots](#-screenshots) • [Features](#-features) • [Architecture](#-architecture) • [Quick start](#-quick-start) • [Commands](#-chat-commands) • [Security](#-security)
 
-## How to Run
+</div>
 
-Create the certificate once (needs `pip install cryptography`):
+---
 
+## 📖 About
+
+A multi-user chat application written in Python. A threaded socket server connects a Tkinter desktop app, a terminal client and a web app, so everyone shares the same rooms whichever one they use. It started as a basic two-way socket chat and grew to include accounts, encryption, saved history, file sharing and moderation.
+
+## 📸 Screenshots
+
+### Home page
+<img src="docs/screenshots/home.png" alt="Home page" width="100%">
+
+| Web chat | Desktop app (dark mode) |
+|:---:|:---:|
+| <img src="docs/screenshots/web-chat.png" alt="Web chat" width="480"> | <img src="docs/screenshots/desktop.png" alt="Desktop app" width="360"> |
+
+<div align="center">
+<img src="docs/screenshots/signup.png" alt="Sign up screen" width="420">
+</div>
+
+## ✨ Features
+
+| | Feature | Details |
+|:---:|---|---|
+| 🔐 | **Accounts** | Sign up and log in; passwords are stored as salted PBKDF2 hashes |
+| 🛡️ | **Encryption** | TLS between clients and server, HTTPS for the web app |
+| 💬 | **Chat rooms** | Everyone starts in `general` and can create or switch rooms |
+| 🤫 | **Private messages** | Send a message to one person |
+| ✏️ | **Edit and delete** | Change or remove your last message in a room |
+| 🕘 | **History** | Last 20 messages per room, grouped by date |
+| 🟢 | **Live status** | Online users list and typing indicator |
+| 🔔 | **Notifications** | Unread count in the window or tab title |
+| 📎 | **File sharing** | Send files up to 2 MB from the desktop app; download on desktop or web |
+| 🌙 | **Emoji and dark mode** | Emoji picker and theme button on desktop; web follows your system theme |
+| 🤖 | **AI assistant** | Ask `@bot` a question (optional, needs an Anthropic API key) |
+| 👮 | **Moderation** | Admins can kick, ban and unban |
+| 🚦 | **Limits** | Login rate limit and a cap on online users |
+
+## 🏗 Architecture
+
+```mermaid
+flowchart LR
+    D["🖥️ Desktop app<br/>main.py"] -- TLS --> S
+    T["⌨️ Terminal<br/>client.py"] -- TLS --> S
+    B["🌐 Browser"] -- HTTPS / WebSocket --> W["web.py"]
+    W -- TLS --> S["⚙️ server.py<br/>port 5000"]
+    S --> DB[("🗄️ chat.db")]
+    S -. "@bot" .-> AI["🤖 bot.py → Anthropic API"]
 ```
+
+The server runs one thread per connected client. Messages are newline-terminated lines of text, so two quick messages never merge.
+
+## 🚀 Quick start
+
+**1. Clone and install**
+
+```bash
+git clone https://github.com/tarunsaxena2/Python-Chat-Application.git
+cd Python-Chat-Application
+pip install cryptography aiohttp
+```
+
+The desktop app uses Tkinter. On Linux you may need `sudo apt install python3-tk`.
+
+**2. Create the certificate (once)**
+
+```bash
 python make_cert.py
 ```
 
-For other computers use `python make_cert.py <server-ip>` and copy only
-`cert.pem` to them. Never share `key.pem`.
+**3. Start the server**
 
-Run the server first:
-
-```
+```bash
 python server.py
 ```
 
-Then start as many clients as you like, GUI or terminal:
+**4. Open a client in another terminal**
 
+| Client | Command |
+|---|---|
+| Desktop | `python main.py` |
+| Terminal | `python client.py` |
+| Web | `python web.py`, then open `https://localhost:8443` |
+
+> [!NOTE]
+> The browser warns about the certificate because you created it yourself.
+
+<details>
+<summary><b>🌍 Connect from other devices</b></summary>
+
+1. Run `python make_cert.py <server-ip>` on the server computer.
+2. Start `python server.py 0.0.0.0` (and `python web.py 0.0.0.0` for browsers).
+3. Desktop users need the project and **only** `cert.pem`, then run `python main.py <server-ip>`.
+4. Browser users open `https://<server-ip>:8443`.
+
+Never share `key.pem`.
+</details>
+
+<details>
+<summary><b>⚙️ Optional settings</b></summary>
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `CHAT_ADMINS` | Comma-separated admin names (sign up with them first) | none |
+| `CHAT_MAX_USERS` | Maximum users online | 50 |
+| `ANTHROPIC_API_KEY` | Enables `@bot` (also `pip install anthropic`) | none |
+
+```bash
+export CHAT_ADMINS=YourName          # macOS / Linux
+$env:CHAT_ADMINS="YourName"          # Windows PowerShell
 ```
-python main.py
-python client.py
+</details>
+
+## ⌨️ Chat commands
+
+| Command | What it does |
+|---|---|
+| `/join <room>` | Switch to another room |
+| `/msg <name> <text>` | Send a private message |
+| `/edit <text>` | Edit your last message |
+| `/delete` | Delete your last message |
+| `@bot <question>` | Ask the AI assistant |
+| `/kick <name>` | Disconnect a user (admin) |
+| `/ban <name>` / `/unban <name>` | Block or unblock a user (admin) |
+| `exit` | Leave the chat |
+
+## 📂 Project structure
+
+```text
+├── server.py         # chat server
+├── connection.py     # login shared by the clients
+├── main.py           # starts the desktop app
+├── layout.py         # Tkinter window
+├── client.py         # terminal client
+├── web.py            # web server and WebSocket bridge
+├── web/              # home page, chat page, photo
+├── bot.py            # @bot assistant
+├── make_cert.py      # creates the TLS certificate
+├── tests/            # pytest tests
+└── docs/             # banner and screenshots
 ```
 
-The first time, sign up with a name and a password (6+ characters).
-Everyone starts in the `general` room. Switch with `/join <room>`.
-Use the File button to send a file or photo (up to 2 MB) to your room.
-Type `@bot <question>` to ask the AI assistant. On the server, run
-`pip install anthropic` and set the `ANTHROPIC_API_KEY` environment variable.
-The question is sent to the Anthropic API.
-`/edit <new message>` changes your last message in the room, `/delete` removes it.
-Admins can use `/kick <name>`, `/ban <name>` and `/unban <name>`. Set
-`CHAT_ADMINS=YourName` before starting the server, after you have signed up
-that name.
-At most 50 users can be online. Change it with the `CHAT_MAX_USERS`
-environment variable.
-Type `exit` to leave. For other computers on the same network, run
-`python server.py 0.0.0.0` and `python main.py <server-ip>`.
-Traffic is encrypted with TLS. After 5 failed logins or signups, an IP address
-must wait 5 minutes.
+## 🧪 Tests
 
-## Web version
+```bash
+pip install pytest
+python -m pytest
+```
 
-With the server running, `pip install aiohttp`, then `python web.py` and open
-https://localhost:8443. The browser warns about the self-made certificate.
+Stop your running server first, because the tests use port 5000.
 
-## Author
+## 🔒 Security
 
-Tarun Saxena
+- Passwords are never stored in plain text.
+- After 5 failed logins or new signups from one IP address, it must wait 5 minutes.
+- Messages are **not** end-to-end encrypted: the server can read them and `chat.db` stores them as plain text.
+- Questions to `@bot` are sent to the Anthropic API.
+- This is a learning project. Use a self-made certificate only with people you trust.
+
+## 👨‍💻 Author
+
+<div align="center">
+
+<img src="web/tarun.webp" alt="Tarun Saxena" width="120">
+
+**Tarun Saxena**
+
+[![GitHub](https://img.shields.io/badge/GitHub-tarunsaxena2-181717?style=for-the-badge&logo=github)](https://github.com/tarunsaxena2)
+[![Email](https://img.shields.io/badge/Email-contact-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:tarunsaxena923@gmail.com)
+
+⭐ If you like this project, give it a star.
+</div>

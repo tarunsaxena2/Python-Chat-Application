@@ -22,6 +22,9 @@ rooms = {}  # socket -> room
 last_question = {}  # user name -> time of the last @bot question
 # set on the server, for example CHAT_ADMINS=Tarun,Ravi
 ADMINS = {n.strip().lower() for n in os.environ.get("CHAT_ADMINS", "").split(",") if n.strip()}
+MAX_USERS = int(os.environ.get("CHAT_MAX_USERS", "50"))
+# also counts people who are still logging in, so idle connections cannot pile up
+slots = threading.BoundedSemaphore(MAX_USERS * 2)
 BOT_WAIT = 10  # seconds, to control the API bill
 lock = threading.Lock()
 
@@ -36,6 +39,8 @@ if "room" not in [column[1] for column in db.execute("PRAGMA table_info(messages
 if "user" not in [column[1] for column in db.execute("PRAGMA table_info(messages)")]:
     db.execute("ALTER TABLE messages ADD COLUMN user TEXT")  # older messages have no owner
 db.execute("CREATE TABLE IF NOT EXISTS banned (key TEXT PRIMARY KEY)")
+if "day" not in [column[1] for column in db.execute("PRAGMA table_info(messages)")]:
+    db.execute("ALTER TABLE messages ADD COLUMN day TEXT")  # date is unknown for older messages
 db.commit()
 
 
@@ -81,9 +86,14 @@ def authenticate(request):
 
 def send_history(conn, room):
     """Send the last 20 messages of a room, oldest first. Call while holding lock."""
-    rows = db.execute("SELECT id, line FROM messages WHERE room = ? ORDER BY id DESC LIMIT 20",
+    rows = db.execute("SELECT id, line, day FROM messages WHERE room = ? ORDER BY id DESC LIMIT 20",
                       (room,)).fetchall()
-    for message_id, line in reversed(rows):
+    last_day = None
+    for message_id, line, day in reversed(rows):
+        if day and day != last_day:  # one date heading per day
+            date = datetime.strptime(day, "%Y-%m-%d")
+            conn.sendall(f"--- {date:%d %b %Y} ---\n".encode())
+            last_day = day
         conn.sendall(f"/history {message_id} {line}\n".encode())
 
 
@@ -102,8 +112,9 @@ def broadcast(text, room, save=False, user=None):
     print(f"#{room} {line}")
     with lock:
         if save:
-            cursor = db.execute("INSERT INTO messages (line, room, user) VALUES (?, ?, ?)",
-                                (line, room, user))
+            day = f"{datetime.now():%Y-%m-%d}"
+            cursor = db.execute("INSERT INTO messages (line, room, user, day) VALUES (?, ?, ?, ?)",
+                                (line, room, user, day))
             db.commit()
             line = f"/chat {cursor.lastrowid} {line}"  # the id lets clients update it later
         send_to_room(room, line)
@@ -201,6 +212,11 @@ WINDOW = 300  # seconds
 
 def login(request, ip):
     """authenticate() with a limit on tries from one IP address."""
+    if ip in ("127.0.0.1", "::1"):  # web.py runs here and tells us the visitor's IP
+        try:
+            ip = str(json.loads(request).get("ip", ip))
+        except (ValueError, AttributeError):
+            pass
     with lock:
         recent = [t for t in attempts.get(ip, []) if time.time() - t < WINDOW]
         if len(recent) >= MAX_ATTEMPTS:
@@ -268,24 +284,42 @@ def admin_command(conn, admin, command, target):
         conn.sendall((reply + "\n").encode())
 
 
+def serve(conn, ip):
+    try:
+        handle(conn, ip)
+    finally:
+        slots.release()
+
+
 def handle(conn, ip):
     name = None
     try:
         conn.settimeout(10)  # for the handshake and login
         conn = tls.wrap_socket(conn, server_side=True)
         with conn.makefile("r", encoding="utf-8", errors="replace") as reader:
+            request = reader.readline(1000)
+            with lock:
+                full = len(clients) >= MAX_USERS
+            if full:  # checked first, so a signup is not half done
+                conn.sendall(b"/error Server is full. Try again later.\n")
+                return
             try:
-                name = login(reader.readline(1000), ip)
+                name = login(request, ip)
             except ValueError as error:
                 conn.sendall(f"/error {error}\n".encode())
                 return
             conn.settimeout(None)
             with lock:
                 taken = name.lower() in (n.lower() for n in clients.values())
-                if not taken:
+                full = len(clients) >= MAX_USERS  # someone may have joined meanwhile
+                if not taken and not full:
                     conn.sendall(f"/ok {name}\n".encode())
                     clients[conn] = name
                     rooms[conn] = "general"
+            if full and not taken:
+                conn.sendall(b"/error Server is full. Try again later.\n")
+                name = None
+                return
             if taken:
                 conn.sendall(b"/error This user is already logged in\n")
                 name = None  # so that "left" is not announced
@@ -350,7 +384,10 @@ def main():
                     conn, address = server.accept()
                 except socket.timeout:
                     continue
-                threading.Thread(target=handle, args=(conn, address[0]), daemon=True).start()
+                if not slots.acquire(blocking=False):
+                    conn.close()
+                    continue
+                threading.Thread(target=serve, args=(conn, address[0]), daemon=True).start()
         except KeyboardInterrupt:
             print("Server stopped")
 

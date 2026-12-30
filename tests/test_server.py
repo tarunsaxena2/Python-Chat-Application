@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import time
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -28,7 +29,7 @@ def chat(tmp_path):
     subprocess.run([sys.executable, "make_cert.py"], cwd=tmp_path, check=True)
     server = subprocess.Popen([sys.executable, "server.py"], cwd=tmp_path,
                               stdout=subprocess.DEVNULL,
-                              env={**os.environ, "CHAT_ADMINS": "Boss"})
+                              env={**os.environ, "CHAT_ADMINS": "Boss", "CHAT_MAX_USERS": "3"})
     for _ in range(50):
         if port_open():
             break
@@ -104,6 +105,7 @@ def test_new_user_gets_history(chat):
     send(sam, "/join general")
     lines = wait_for(sam[1], "/users ")
     assert any(line.startswith("/history ") and "old news" in line for line in lines)
+    assert f"--- {datetime.now():%d %b %Y} ---\n" in lines
 
 
 def test_wrong_password_and_double_login(chat):
@@ -147,3 +149,12 @@ def test_admin_can_ban_and_unban(chat):
     send(boss, "/unban Sam")
     wait_for(boss[1], "unbanned")
     chat("Sam", "login")
+
+
+def test_server_full(chat):
+    ram, sam, tom = chat("Ram"), chat("Sam"), chat("Tom")
+    with pytest.raises(ValueError, match="Server is full"):
+        chat("Extra")
+    send(tom, "exit")
+    wait_for(ram[1], "Tom left")
+    chat("Extra")  # a free place again

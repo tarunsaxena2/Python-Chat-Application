@@ -49,10 +49,17 @@ The question is sent to the Anthropic API.
 Admins can use `/kick <name>`, `/ban <name>` and `/unban <name>`. Set
 `CHAT_ADMINS=YourName` before starting the server, after you have signed up
 that name.
+At most 50 users can be online. Change it with the `CHAT_MAX_USERS`
+environment variable.
 Type `exit` to leave. For other computers on the same network, run
 `python server.py 0.0.0.0` and `python main.py <server-ip>`.
 Traffic is encrypted with TLS. After 5 failed logins or signups, an IP address
 must wait 5 minutes.
+
+## Web version
+
+With the server running, `pip install aiohttp`, then `python web.py` and open
+https://localhost:8443. The browser warns about the self-made certificate.
 
 ## Author
 

@@ -16,6 +16,8 @@ def receive(reader):
                     continue
                 if line.startswith(("/chat ", "/history ")):
                     print(line.split(" ", 2)[2])
+                elif line.startswith("/react "):
+                    continue  # reactions are shown in the web app
                 elif line.startswith("/update "):
                     print("(changed)", line.split(" ", 2)[2])
                 elif line.startswith("/file "):

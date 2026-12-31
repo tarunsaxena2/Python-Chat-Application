@@ -21,7 +21,7 @@ def page(filename):
 
 async def chat(request):
     """One browser WebSocket <-> one connection to the chat server."""
-    ws = web.WebSocketResponse(heartbeat=30, max_msg_size=10_000)
+    ws = web.WebSocketResponse(heartbeat=30, max_msg_size=3_000_000)
     await ws.prepare(request)
     writer = None
     try:
@@ -41,10 +41,11 @@ async def chat(request):
         try:
             async for message in ws:
                 if message.type == WSMsgType.TEXT:
-                    text = " ".join(message.data.splitlines())[:2000]
+                    text = " ".join(message.data.splitlines())
                     if not text.startswith("/file "):
-                        writer.write((text + "\n").encode())
-                        await writer.drain()
+                        text = text[:2000]  # files are size-checked by the chat server
+                    writer.write((text + "\n").encode())
+                    await writer.drain()
         finally:
             task.cancel()
     except OSError:
@@ -65,7 +66,8 @@ def main():
     tls.load_cert_chain(CERT, KEY)  # HTTPS, so passwords are not sent in plain text
     app = web.Application()
     app.add_routes([web.get("/", page("home.html")), web.get("/chat", page("index.html")),
-                    web.get("/photo", page("tarun.webp")), web.get("/ws", chat)])
+                    web.get("/photo", page("tarun.webp")), web.get("/ws", chat),
+                    web.static("/img", os.path.join(FOLDER, "web", "img"))])
     web.run_app(app, host=host, port=8443, ssl_context=tls)
 
 

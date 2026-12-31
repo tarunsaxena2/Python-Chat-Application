@@ -311,6 +311,8 @@ class ChatWindow:
                 if should_notify(text, self.name):
                     self.hide_typing()
                     self.notify()
+            elif line.startswith("/react "):
+                pass  # reactions are shown in the web app
             elif line.startswith("/update "):
                 _, message_id, text = line.split(" ", 2)
                 self.update_message(message_id, text)

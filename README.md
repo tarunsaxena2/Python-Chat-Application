@@ -6,7 +6,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![TLS](https://img.shields.io/badge/TLS-encrypted-12B5A5?style=for-the-badge)
 ![WebSocket](https://img.shields.io/badge/WebSocket-web_app-5746D9?style=for-the-badge)
-![Tests](https://img.shields.io/badge/pytest-9_tests-FF6B5E?style=for-the-badge&logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/pytest-10_tests-FF6B5E?style=for-the-badge&logo=pytest&logoColor=white)
 
 [Screenshots](#-screenshots) • [Features](#-features) • [Architecture](#-architecture) • [Quick start](#-quick-start) • [Commands](#-chat-commands) • [Security](#-security)
 
@@ -39,11 +39,12 @@ A multi-user chat application written in Python. A threaded socket server connec
 | 🛡️ | **Encryption** | TLS between clients and server, HTTPS for the web app |
 | 💬 | **Chat rooms** | Everyone starts in `general` and can create or switch rooms |
 | 🤫 | **Private messages** | Send a message to one person |
+| 👍 | **Reactions** | Click a message in the web app to react with an emoji |
 | ✏️ | **Edit and delete** | Change or remove your last message in a room |
 | 🕘 | **History** | Last 20 messages per room, grouped by date |
 | 🟢 | **Live status** | Online users list and typing indicator |
 | 🔔 | **Notifications** | Unread count in the window or tab title |
-| 📎 | **File sharing** | Send files up to 2 MB from the desktop app; download on desktop or web |
+| 📎 | **File sharing** | Send files up to 2 MB from desktop or web; photos preview in the web app |
 | 🌙 | **Emoji and dark mode** | Emoji picker and theme button on desktop; web follows your system theme |
 | 🤖 | **AI assistant** | Ask `@bot` a question (optional, needs an Anthropic API key) |
 | 👮 | **Moderation** | Admins can kick, ban and unban |
@@ -174,7 +175,7 @@ Stop your running server first, because the tests use port 5000.
 
 <div align="center">
 
-<img src="web/tarun.webp" alt="Tarun Saxena" width="120">
+<img src="web/tarun.webp" alt="Author photo" width="120">
 
 **Tarun Saxena**
 

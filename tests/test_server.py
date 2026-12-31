@@ -158,3 +158,13 @@ def test_server_full(chat):
     send(tom, "exit")
     wait_for(ram[1], "Tom left")
     chat("Extra")  # a free place again
+
+
+def test_reaction_toggles(chat):
+    ram, sam = chat("Ram"), chat("Sam")
+    send(ram, "react to me")
+    message_id = wait_for(sam[1], "react to me")[-1].split()[1]
+    send(sam, f"/react {message_id} 👍")
+    assert '{"\\ud83d\\udc4d": 1}' in wait_for(ram[1], "/react ")[-1]
+    send(sam, f"/react {message_id} 👍")  # the same again removes it
+    assert wait_for(ram[1], "/react ")[-1].endswith("{}\n")

@@ -4,53 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python Chat</title>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root { color-scheme: light dark; --accent:#1f4e8c; --bar:#14293f; --page:#e9ecf0; --ink:#1c2430; --card:#fff; --soft:#f4f6f8; --line:#d5dbe3; --muted:#5c6775; }
-@media (prefers-color-scheme: dark) { :root { --accent:#3d6fb0; --bar:#0f1c2b; --page:#11161d; --ink:#e6e9ee; --card:#19202a; --soft:#222b37; --line:#333f4f; --muted:#9aa5b3; } }
+:root { color-scheme: dark; --violet:#7b3ff2; --pink:#e04fc4; --cyan:#22c7e8; --peach:#ffc48a;
+  --ink:#f4f0ff; --muted:#b7aede; --glass:#1c0f46d9; --soft:#ffffff14; --line:#ffffff26; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; height: 100dvh; display: flex; padding: 16px; color: var(--ink); background: var(--page);
-  font: 16px/1.5 "Source Sans 3", system-ui, sans-serif; }
-h1, h2 { margin: 0; line-height: 1.3; font-weight: 600; }
-input, button { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; }
-input { background: var(--card); color: var(--ink); min-width: 0; }
-button { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
-button:hover { filter: brightness(1.1); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#login, #app { background: var(--card); border: 1px solid var(--line); border-radius: 6px; }
-#login { margin: auto; display: grid; gap: 12px; width: min(340px, 100%); padding: 28px;
-  border-top: 4px solid var(--accent); }
-#login h1 { font-size: 1.6rem; }
-#error { color: #c0392b; }
-#app { margin: auto; width: min(900px, 100%); height: 100%; display: flex; flex-direction: column; overflow: hidden; }
-header { padding: 10px 16px; color: #fff; background: var(--bar);
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
-header h2 { font-size: 1.15rem; }
-#rooms { display: flex; gap: 6px; }
-#rooms button { background: none; border-color: #ffffff55; padding: 3px 12px; }
-#users { display: flex; flex-wrap: wrap; gap: 14px; padding: 8px 16px; background: var(--soft);
-  border-bottom: 1px solid var(--line); }
-.user { display: flex; align-items: center; gap: 6px; }
-.user::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2e8b57; }
-#log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; overflow-wrap: anywhere; }
-.msg { align-self: flex-start; max-width: 75%; padding: 8px 12px; border-radius: 6px;
-  background: var(--soft); border: 1px solid var(--line); }
-.msg b { display: block; font-weight: 600; color: var(--accent); }
-.msg small { color: var(--muted); margin-left: 10px; font-size: .75rem; }
-.me { align-self: flex-end; background: var(--accent); border-color: var(--accent); color: #fff; }
-.me b { display: none; }
-.me small { color: #dbe6f5; }
-.private { border: 1px dashed var(--muted); }
-.system { align-self: center; text-align: center; font-size: .85rem; color: var(--muted); }
-.system a { color: var(--accent); font-weight: 600; }
-#typing { padding: 0 16px; color: var(--muted); font-size: .9rem; font-style: italic; }
-#form { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); } #text { flex: 1; }
-@media (max-width: 500px) { body { padding: 0; } #app { border: 0; border-radius: 0; } }
+body { margin: 0; height: 100dvh; display: flex; padding: 16px; color: var(--ink);
+  font: 16px/1.5 "Plus Jakarta Sans", system-ui, sans-serif;
+  background: linear-gradient(#1a0b4acc, #2b0f66cc), url(/img/background.png) center / cover fixed #1d0c52; }
+h1, h2, h3 { margin: 0; line-height: 1.25; font-weight: 800; }
+input, button { font: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+input { background: var(--soft); color: var(--ink); min-width: 0; }
+input::placeholder { color: var(--muted); }
+button { background: linear-gradient(120deg, var(--violet), var(--pink)); border: 0; color: #fff; font-weight: 600; cursor: pointer; }
+button:hover { filter: brightness(1.15); }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+a { color: var(--cyan); }
+#login, #app { margin: auto; background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--line);
+  border-radius: 24px; box-shadow: 0 30px 80px #0008; overflow: hidden; }
+#login { display: grid; gap: 12px; width: min(360px, 100%); padding: 24px 28px; max-height: 100%; overflow-y: auto; }
+#login img { width: 150px; justify-self: center; border-radius: 50%; background: #fff; }
+#error { color: var(--peach); font-weight: 600; }
+#app { width: min(1100px, 100%); height: 100%; display: grid; grid-template-columns: 240px 1fr; grid-template-rows: 100%; }
+aside { display: flex; flex-direction: column; gap: 12px; padding: 20px 16px; background: #0d062d99; overflow-y: auto; }
+aside h3 { font-size: .9rem; color: var(--muted); margin-top: 8px; }
+#rooms { display: grid; gap: 8px; }
+#rooms button { background: var(--soft); text-align: left; }
+#rooms button::before { content: "# "; color: var(--cyan); }
+#rooms button.active { background: linear-gradient(120deg, var(--violet), var(--pink)); }
+#users { display: grid; gap: 8px; }
+.user { display: flex; align-items: center; gap: 8px; }
+.user::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #3ee08f; box-shadow: 0 0 8px #3ee08f; }
+.chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+header { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+header h2 { font-size: 1.25rem; }
+#log { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; overflow-wrap: anywhere; }
+.msg { align-self: flex-start; max-width: 75%; padding: 10px 14px; border-radius: 4px 18px 18px 18px;
+  background: #2a1a63; border: 1px solid var(--line); animation: pop .2s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .msg { animation: none; } }
+.msg b { display: block; color: var(--cyan); font-size: .85rem; }
+.msg small { color: var(--muted); margin-left: 10px; font-size: .72rem; }
+.me { align-self: flex-end; border-radius: 18px 4px 18px 18px; border: 0;
+  background: linear-gradient(120deg, var(--violet), var(--pink)); }
+.me b { display: none; } .me small { color: #f3e8ff; }
+.private { border: 2px dashed var(--peach); }
+.system { align-self: center; text-align: center; font-size: .82rem; color: var(--muted); }
+#log img { display: block; max-width: 100%; max-height: 240px; border-radius: 12px; margin: 6px auto; }
+.msg[data-id] { cursor: pointer; }
+.chips, .picker { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.chips:empty { display: none; }
+.chips button, .picker button { background: #0d062daa; border-radius: 99px; padding: 0 8px; }
+#typing { padding: 0 20px; color: var(--cyan); font-size: .85rem; }
+#form { display: flex; gap: 8px; padding: 14px 16px; border-top: 1px solid var(--line); } #text { flex: 1; }
+#attach { background: var(--soft); }
+@media (max-width: 640px) {
+  body { padding: 0; }
+  #app { border-radius: 0; border: 0; grid-template-columns: 100%; grid-template-rows: auto 1fr; }
+  aside { flex-direction: row; align-items: center; padding: 8px; overflow-x: auto; }
+  aside h2, aside h3 { display: none; }
+  #rooms, #users { display: flex; white-space: nowrap; }
+}
 </style>
 </head>
 <body>
 <form id="login">
+  <img src="/img/illustration.png" alt="">
   <h1>Python Chat</h1>
   <input id="name" placeholder="Name" required>
   <input id="password" type="password" placeholder="Password" required>
@@ -60,14 +80,19 @@ header h2 { font-size: 1.15rem; }
   <a href="/" style="color: var(--accent)">Back to home</a>
 </form>
 <main id="app" hidden>
-  <header>
-    <h2 id="room"># general</h2>
+  <aside>
+    <h2>Python Chat</h2>
+    <h3>Rooms</h3>
     <div id="rooms"><button>general</button><button>college</button><button>gaming</button></div>
-  </header>
-  <div id="users"></div>
+    <h3>Online</h3>
+    <div id="users"></div>
+  </aside>
+  <div class="chat">
+  <header><h2 id="room"># general</h2></header>
   <div id="log"></div>
   <div id="typing">&nbsp;</div>
-  <form id="form"><input id="text" autocomplete="off" placeholder="Type a message"><button>Send</button></form>
+  <form id="form"><button type="button" id="attach" title="Send a file or photo" aria-label="Send a file or photo">📎</button><input type="file" id="file" hidden><input id="text" autocomplete="off" placeholder="Type a message"><button>Send</button></form>
+  </div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -115,13 +140,25 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) { unread = 0; document.title = "Python Chat"; }
 });
 
+const IMAGE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp" };
+let sending = null;  // our own file, shown once the server accepts it
+
 function offerFile(file) {
   const bytes = Uint8Array.from(atob(file.data), c => c.charCodeAt(0));
+  const type = IMAGE_TYPES[file.name.split(".").pop().toLowerCase()];  // no SVG: it can hold scripts
   const link = document.createElement("a");
-  link.href = URL.createObjectURL(new Blob([bytes], { type: "application/octet-stream" }));
+  link.href = URL.createObjectURL(new Blob([bytes], { type: type || "application/octet-stream" }));
   link.download = file.name;
   link.textContent = `Download ${file.name} (from ${file.from})`;
-  show("").append(link);
+  const box = show("");
+  if (type) {
+    const image = document.createElement("img");
+    image.alt = file.name;
+    image.onload = () => $("log").scrollTop = $("log").scrollHeight;
+    image.src = link.href;
+    box.append(image);
+  }
+  box.append(link);
 }
 
 function handle(line) {
@@ -130,7 +167,8 @@ function handle(line) {
   const id = rest.slice(0, rest.indexOf(" ")), text = rest.slice(rest.indexOf(" ") + 1);
   if (command === "/ok") { myName = rest; $("login").hidden = true; $("app").hidden = false; $("text").focus(); }
   else if (command === "/error") $("error").textContent = rest;
-  else if (command === "/room") { $("log").textContent = ""; $("room").textContent = `# ${rest}`; }
+  else if (command === "/room") { $("log").textContent = ""; $("room").textContent = `# ${rest}`;
+    for (const b of $("rooms").children) b.classList.toggle("active", b.textContent === rest); }
   else if (command === "/users") $("users").replaceChildren(...JSON.parse(rest).map(n => element("span", n, "user")));
   else if (command === "/typing") {
     $("typing").textContent = `${rest} is typing...`;
@@ -141,9 +179,19 @@ function handle(line) {
   else if (command === "/chat") { show(text, id); if (kind(text) === "other") notify(); }
   else if (command === "/update") {
     const div = $("log").querySelector(`[data-id="${Number(id)}"]`);
-    if (div) fill(div, text);
+    if (div) {
+      const chips = div.querySelector(".chips");
+      fill(div, text);
+      if (chips) div.append(chips);
+    }
   }
+  else if (command === "/react") showReactions(Number(id), JSON.parse(text));
   else if (command === "/file") { offerFile(JSON.parse(rest)); notify(); }
+  else if (sending && line.endsWith(`] ${myName} sent a file - ${sending.name}`)) {
+    show(line);
+    offerFile(sending);
+    sending = null;
+  }
   else { show(line); if (kind(line) === "private" && !line.includes(`(private) ${myName} -> `)) notify(); }
 }
 
@@ -172,6 +220,50 @@ $("login").onsubmit = event => {
 
 $("rooms").onclick = event => {
   if (event.target.tagName === "BUTTON" && ws.readyState === WebSocket.OPEN) ws.send(`/join ${event.target.textContent}`);
+};
+
+const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🎉"];
+
+function showReactions(id, counts) {
+  const div = $("log").querySelector(`[data-id="${id}"]`);
+  if (!div) return;
+  let chips = div.querySelector(".chips");
+  if (!chips) div.append(chips = element("div", "", "chips"));
+  chips.replaceChildren(...Object.entries(counts).map(([emoji, count]) => {
+    const button = element("button", `${emoji} ${count}`);
+    button.dataset.emoji = emoji;
+    return button;
+  }));
+}
+
+// click a message to open the emoji choices, click an emoji to add or remove it
+$("log").onclick = event => {
+  const div = event.target.closest(".msg[data-id]");
+  if (!div || ws.readyState !== WebSocket.OPEN) return;
+  const emoji = event.target.dataset.emoji;
+  const open = div.querySelector(".picker");
+  document.querySelectorAll(".picker").forEach(p => p.remove());
+  if (emoji) ws.send(`/react ${div.dataset.id} ${emoji}`);
+  else if (!open) {
+    const picker = element("div", "", "picker");
+    picker.append(...EMOJIS.map(e => { const b = element("button", e); b.dataset.emoji = e; return b; }));
+    div.append(picker);
+  }
+};
+
+$("attach").onclick = () => $("file").click();
+$("file").onchange = () => {
+  const file = $("file").files[0];
+  $("file").value = "";
+  if (!file || ws.readyState !== WebSocket.OPEN) return;
+  if (file.size > 2 * 1024 * 1024) { show("File must be 2 MB or smaller"); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const data = reader.result.slice(reader.result.indexOf(",") + 1);
+    sending = { from: myName, name: file.name, data };
+    ws.send("/file " + JSON.stringify({ name: file.name, data }));
+  };
+  reader.readAsDataURL(file);
 };
 
 $("form").onsubmit = event => {

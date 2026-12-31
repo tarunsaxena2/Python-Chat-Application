@@ -7,7 +7,7 @@
 <!-- colours are variables: change them in :root -->
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root { color-scheme: light dark; --indigo:#2a2378; --violet:#5746d9; --coral:#ff6b5e; --teal:#12b5a5; --amber:#f5a623;
+:root { color-scheme: light dark; --indigo:#1d0c52; --violet:#7b3ff2; --coral:#e04fc4; --teal:#1597b3; --amber:#ffc48a;
   --page:#fbfbff; --card:#fff; --ink:#17152e; --muted:#5d5b78; --line:#e6e4f4; }
 @media (prefers-color-scheme: dark) { :root { --page:#100e24; --card:#19163a; --ink:#eeecff; --muted:#aaa7cc; --line:#2f2a5c; } }
 * { box-sizing: border-box; }
@@ -17,8 +17,10 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; font-weight: 800; }
 h2 { font-size: 1.8rem; }
 .wrap { max-width: 1000px; margin: auto; padding: 0 20px; }
 nav, .hero { color: #fff; background: var(--indigo); }
-.hero { background: radial-gradient(circle at 85% 20%, #12b5a588, transparent 45%),
-  radial-gradient(circle at 70% 100%, #ff6b5e99, transparent 45%), linear-gradient(135deg, var(--indigo), var(--violet)); }
+.hero { background: linear-gradient(100deg, #1a0b4af2 35%, #2b0f6699), url(/img/background.png) center / cover; }
+.banner { display: block; width: 100%; border-radius: 18px; margin-bottom: 40px; box-shadow: 0 20px 50px #2a237833; }
+.grid div { transition: transform .2s; }
+.grid div:hover { transform: translateY(-6px); box-shadow: 0 16px 36px #5746d933; }
 nav .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 14px; }
 nav a { color: #fff; text-decoration: none; margin-left: 18px; font-weight: 500; }
 nav a.join { background: var(--coral); color: #1d0d0b; border-radius: 8px; padding: 6px 14px; font-weight: 700; }
@@ -73,6 +75,7 @@ footer { padding: 24px 20px; color: var(--muted); border-top: 1px solid var(--li
 </div></header>
 <main class="wrap">
   <section id="features">
+    <img class="banner" src="/img/banner.png" alt="Online chat application">
     <h2>Features</h2>
     <div class="grid">
       <div><h3>Rooms and private messages</h3><p>Switch rooms, or message one person with /msg.</p></div>

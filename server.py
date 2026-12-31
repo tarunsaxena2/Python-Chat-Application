@@ -38,6 +38,8 @@ if "room" not in [column[1] for column in db.execute("PRAGMA table_info(messages
     db.execute("ALTER TABLE messages ADD COLUMN room TEXT DEFAULT 'general'")  # keeps old history
 if "user" not in [column[1] for column in db.execute("PRAGMA table_info(messages)")]:
     db.execute("ALTER TABLE messages ADD COLUMN user TEXT")  # older messages have no owner
+db.execute("CREATE TABLE IF NOT EXISTS reactions (message_id INTEGER, user TEXT, emoji TEXT, "
+           "PRIMARY KEY (message_id, user, emoji))")
 db.execute("CREATE TABLE IF NOT EXISTS banned (key TEXT PRIMARY KEY)")
 if "day" not in [column[1] for column in db.execute("PRAGMA table_info(messages)")]:
     db.execute("ALTER TABLE messages ADD COLUMN day TEXT")  # date is unknown for older messages
@@ -84,6 +86,37 @@ def authenticate(request):
     return row[0]
 
 
+REACTIONS = ("👍", "❤️", "😂", "😮", "😢", "🎉")
+
+
+def reaction_line(message_id):
+    """For example: /react 5 {"👍": 2}. Call while holding lock."""
+    rows = db.execute("SELECT emoji, COUNT(*) FROM reactions WHERE message_id = ? GROUP BY emoji",
+                      (message_id,)).fetchall()
+    return f"/react {message_id} {json.dumps(dict(rows))}"
+
+
+def react(conn, name, rest):
+    """Add the reaction, or remove it if this user already gave it."""
+    message_id, _, emoji = rest.partition(" ")
+    if not message_id.isdecimal() or len(message_id) > 12 or emoji not in REACTIONS:
+        return
+    message_id = int(message_id)
+    with lock:
+        room = rooms[conn]
+        found = db.execute("SELECT line FROM messages WHERE id = ? AND room = ?",
+                           (message_id, room)).fetchone()
+        if not found or found[0].endswith(": (message deleted)"):
+            return
+        key = (message_id, name, emoji)
+        removed = db.execute("DELETE FROM reactions WHERE message_id = ? AND user = ? AND emoji = ?",
+                             key).rowcount
+        if not removed:
+            db.execute("INSERT INTO reactions VALUES (?, ?, ?)", key)
+        db.commit()
+        send_to_room(room, reaction_line(message_id))
+
+
 def send_history(conn, room):
     """Send the last 20 messages of a room, oldest first. Call while holding lock."""
     rows = db.execute("SELECT id, line, day FROM messages WHERE room = ? ORDER BY id DESC LIMIT 20",
@@ -95,6 +128,9 @@ def send_history(conn, room):
             conn.sendall(f"--- {date:%d %b %Y} ---\n".encode())
             last_day = day
         conn.sendall(f"/history {message_id} {line}\n".encode())
+        counts = reaction_line(message_id)
+        if not counts.endswith(" {}"):
+            conn.sendall((counts + "\n").encode())
 
 
 def send_to_room(room, text, skip=None):
@@ -247,6 +283,10 @@ def change_last_message(conn, name, new_text):
         db.execute("UPDATE messages SET line = ?, user = ? WHERE id = ?", (line, owner, message_id))
         db.commit()
         send_to_room(room, f"/update {message_id} {line}")
+        if new_text is None:
+            db.execute("DELETE FROM reactions WHERE message_id = ?", (message_id,))
+            db.commit()
+            send_to_room(room, reaction_line(message_id))
 
 
 def admin_command(conn, admin, command, target):
@@ -343,6 +383,8 @@ def handle(conn, ip):
                 elif message.split(" ")[0] in ("/kick", "/ban", "/unban"):
                     command, _, target = message.partition(" ")
                     admin_command(conn, name, command, target.strip())
+                elif message.startswith("/react "):
+                    react(conn, name, message[7:])
                 elif message == "/delete":
                     change_last_message(conn, name, None)
                 elif message == "/edit" or message.startswith("/edit "):

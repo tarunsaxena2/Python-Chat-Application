@@ -64,8 +64,12 @@ header h2 { font-size: 1.25rem; }
   #app { border-radius: 0; border: 0; grid-template-columns: 100%; grid-template-rows: auto 1fr; }
   aside { flex-direction: row; align-items: center; padding: 8px; overflow-x: auto; }
   aside h2, aside h3 { display: none; }
+  #me { white-space: nowrap; }
   #rooms, #users { display: flex; white-space: nowrap; }
 }
+.extra { display: grid; gap: 12px; }
+#profile { background: var(--soft); border-radius: 12px; padding: 10px 12px; font-size: .85rem; overflow-wrap: anywhere; }
+#profile dt { color: var(--muted); } #profile dd { margin: 0 0 6px; }
 </style>
 </head>
 <body>
@@ -73,6 +77,11 @@ header h2 { font-size: 1.25rem; }
   <img src="/img/illustration.png" alt="">
   <h1>Python Chat</h1>
   <input id="name" placeholder="Name" required>
+  <div class="extra" id="extra">
+    <input id="fullname" placeholder="Full name" autocomplete="name" required>
+    <input id="phone" type="tel" placeholder="Mobile number" pattern="\+?[0-9 ]{10,15}" autocomplete="tel" required>
+    <input id="email" type="email" placeholder="Email" autocomplete="email" required>
+  </div>
   <input id="password" type="password" placeholder="Password" required>
   <button id="submit" value="login">Log in</button>
   <a id="switch" href="#signup" style="color: var(--accent)">New here? Sign up</a>
@@ -82,6 +91,8 @@ header h2 { font-size: 1.25rem; }
 <main id="app" hidden>
   <aside>
     <h2>Python Chat</h2>
+    <button type="button" id="me">👤 My profile</button>
+    <dl id="profile" hidden></dl>
     <h3>Rooms</h3>
     <div id="rooms"><button>general</button><button>college</button><button>gaming</button></div>
     <h3>Online</h3>
@@ -166,6 +177,15 @@ function handle(line) {
   const command = line.slice(0, space), rest = line.slice(space + 1);
   const id = rest.slice(0, rest.indexOf(" ")), text = rest.slice(rest.indexOf(" ") + 1);
   if (command === "/ok") { myName = rest; $("login").hidden = true; $("app").hidden = false; $("text").focus(); }
+  else if (command === "/registered") {
+    const phone = $("phone").value;
+    history.replaceState(null, "", "#login");
+    setMode();
+    $("name").value = phone;
+    $("password").value = "";
+    $("error").textContent = "Account created. Now log in.";
+  }
+  else if (command === "/profile") showProfile(JSON.parse(rest));
   else if (command === "/error") $("error").textContent = rest;
   else if (command === "/room") { $("log").textContent = ""; $("room").textContent = `# ${rest}`;
     for (const b of $("rooms").children) b.classList.toggle("active", b.textContent === rest); }
@@ -202,6 +222,9 @@ function setMode() {
   $("submit").textContent = signup ? "Sign up" : "Log in";
   $("switch").href = signup ? "#login" : "#signup";
   $("switch").textContent = signup ? "Have an account? Log in" : "New here? Sign up";
+  $("extra").hidden = !signup;
+  for (const input of $("extra").querySelectorAll("input")) input.disabled = !signup;
+  $("name").placeholder = signup ? "Username (shown in chat)" : "Mobile number";
   $("error").textContent = "";
 }
 window.addEventListener("hashchange", setMode);
@@ -211,8 +234,9 @@ $("login").onsubmit = event => {
   event.preventDefault();
   if (ws) ws.close();
   $("error").textContent = "";
-  const request = { action: $("submit").value, name: $("name").value, password: $("password").value };
-  const socket = ws = new WebSocket(`wss://${location.host}/ws`);
+  const request = { action: $("submit").value, name: $("name").value, password: $("password").value,
+    fullname: $("fullname").value, phone: $("phone").value, email: $("email").value };
+  const socket = ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
   socket.onopen = () => socket.send(JSON.stringify(request));
   socket.onmessage = e => handle(e.data);
   socket.onclose = () => { if (ws === socket && !$("app").hidden) show("Disconnected. Reload the page to log in again."); };
@@ -265,6 +289,13 @@ $("file").onchange = () => {
   };
   reader.readAsDataURL(file);
 };
+
+function showProfile(profile) {
+  const labels = { username: "Username", fullname: "Full name", phone: "Mobile", email: "Email" };
+  $("profile").replaceChildren(...Object.entries(labels).flatMap(([key, label]) =>
+    [element("dt", label), element("dd", profile[key] || "Not added")]));
+}
+$("me").onclick = () => $("profile").hidden = !$("profile").hidden;
 
 $("form").onsubmit = event => {
   event.preventDefault();

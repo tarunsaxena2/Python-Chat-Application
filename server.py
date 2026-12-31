@@ -38,6 +38,9 @@ if "room" not in [column[1] for column in db.execute("PRAGMA table_info(messages
     db.execute("ALTER TABLE messages ADD COLUMN room TEXT DEFAULT 'general'")  # keeps old history
 if "user" not in [column[1] for column in db.execute("PRAGMA table_info(messages)")]:
     db.execute("ALTER TABLE messages ADD COLUMN user TEXT")  # older messages have no owner
+for column in ("fullname", "phone", "email"):  # profile details
+    if column not in [c[1] for c in db.execute("PRAGMA table_info(users)")]:
+        db.execute(f"ALTER TABLE users ADD COLUMN {column} TEXT DEFAULT ''")
 db.execute("CREATE TABLE IF NOT EXISTS reactions (message_id INTEGER, user TEXT, emoji TEXT, "
            "PRIMARY KEY (message_id, user, emoji))")
 db.execute("CREATE TABLE IF NOT EXISTS banned (key TEXT PRIMARY KEY)")
@@ -62,6 +65,14 @@ def authenticate(request):
     if action == "signup":
         if not 3 <= len(name) <= 20 or not name.isprintable() or ":" in name:
             raise ValueError("Name must be 3 to 20 characters, without ':'")
+        if name.isdigit():
+            raise ValueError("Username cannot be only numbers")
+        full, phone, email = (str(data.get(k, "")).strip()[:60] for k in ("fullname", "phone", "email"))
+        phone = phone.replace(" ", "")
+        if phone and not re.fullmatch(r"\+?\d{10,15}", phone):
+            raise ValueError("Enter a valid mobile number")
+        if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            raise ValueError("Enter a valid email")
         if len(password) < 6:
             raise ValueError("Password must be at least 6 characters")
         if key == "bot":
@@ -69,19 +80,23 @@ def authenticate(request):
         salt = os.urandom(16)
         hashed = hash_password(password, salt)
         with lock:
+            if phone and db.execute("SELECT 1 FROM users WHERE phone = ?", (phone,)).fetchone():
+                raise ValueError("This mobile number is already registered")
             try:
-                db.execute("INSERT INTO users VALUES (?, ?, ?, ?)", (key, name, salt, hashed))
+                db.execute("INSERT INTO users (key, name, salt, hash, fullname, phone, email) "
+                           "VALUES (?, ?, ?, ?, ?, ?, ?)", (key, name, salt, hashed, full, phone, email))
                 db.commit()
             except sqlite3.IntegrityError:
                 raise ValueError("Name is already registered. Log in instead.")
         return name
 
     with lock:
-        row = db.execute("SELECT name, salt, hash FROM users WHERE key = ?", (key,)).fetchone()
+        row = db.execute("SELECT name, salt, hash FROM users WHERE key = ? OR phone = ?",
+                         (key, name.replace(" ", ""))).fetchone()  # username or mobile number
     if not row or not hmac.compare_digest(row[2], hash_password(password, row[1])):
         raise ValueError("Wrong name or password")
     with lock:
-        if db.execute("SELECT 1 FROM banned WHERE key = ?", (key,)).fetchone():
+        if db.execute("SELECT 1 FROM banned WHERE key = ?", (row[0].lower(),)).fetchone():
             raise ValueError("You are banned from this server")
     return row[0]
 
@@ -331,6 +346,13 @@ def serve(conn, ip):
         slots.release()
 
 
+def profile_line(name):
+    """The user's own details. Call while holding lock."""
+    row = db.execute("SELECT name, fullname, phone, email FROM users WHERE key = ?",
+                     (name.lower(),)).fetchone()
+    return "/profile " + json.dumps(dict(zip(("username", "fullname", "phone", "email"), row)))
+
+
 def handle(conn, ip):
     name = None
     try:
@@ -348,12 +370,19 @@ def handle(conn, ip):
             except ValueError as error:
                 conn.sendall(f"/error {error}\n".encode())
                 return
+            options = json.loads(request)
+            if options.get("register_only"):  # sign up only, log in afterwards
+                conn.sendall(f"/registered {name}\n".encode())
+                name = None
+                return
             conn.settimeout(None)
             with lock:
                 taken = name.lower() in (n.lower() for n in clients.values())
                 full = len(clients) >= MAX_USERS  # someone may have joined meanwhile
                 if not taken and not full:
                     conn.sendall(f"/ok {name}\n".encode())
+                    if options.get("profile"):
+                        conn.sendall((profile_line(name) + "\n").encode())
                     clients[conn] = name
                     rooms[conn] = "general"
             if full and not taken:

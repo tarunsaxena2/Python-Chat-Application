@@ -1,9 +1,11 @@
 """Run from the project folder with: python -m pytest
 Stop your own server first, because the tests use port 5000."""
 import importlib.util
+import json
 import os
 import shutil
 import socket
+import ssl
 import subprocess
 import sys
 import time
@@ -168,3 +170,20 @@ def test_reaction_toggles(chat):
     assert '{"\\ud83d\\udc4d": 1}' in wait_for(ram[1], "/react ")[-1]
     send(sam, f"/react {message_id} 👍")  # the same again removes it
     assert wait_for(ram[1], "/react ")[-1].endswith("{}\n")
+
+
+def test_signup_saves_profile_and_login_by_mobile(chat, tmp_path):
+    chat("Boss")  # starts the helpers and proves the server is up
+    ctx = ssl.create_default_context(cafile=str(tmp_path / "cert.pem"))
+
+    def ask(**request):
+        sock = ctx.wrap_socket(socket.create_connection(("localhost", 5000), 5), server_hostname="localhost")
+        sock.sendall((json.dumps(request) + "\n").encode())
+        with sock, sock.makefile("r", encoding="utf-8") as reader:
+            return reader.readline(), reader.readline()
+
+    first, _ = ask(action="signup", name="Sam", password="secret1", phone="9876543210",
+                   email="sam@example.com", fullname="Sam K", register_only=True)
+    assert first == "/registered Sam\n"
+    ok, profile = ask(action="login", name="9876543210", password="secret1", profile=True)
+    assert ok == "/ok Sam\n" and "sam@example.com" in profile

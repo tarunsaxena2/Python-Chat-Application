@@ -6,7 +6,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
 ![TLS](https://img.shields.io/badge/TLS-encrypted-12B5A5?style=for-the-badge)
 ![WebSocket](https://img.shields.io/badge/WebSocket-web_app-5746D9?style=for-the-badge)
-![Tests](https://img.shields.io/badge/pytest-10_tests-FF6B5E?style=for-the-badge&logo=pytest&logoColor=white)
+![Tests](https://img.shields.io/badge/pytest-11_tests-FF6B5E?style=for-the-badge&logo=pytest&logoColor=white)
 
 [Screenshots](#-screenshots) • [Features](#-features) • [Architecture](#-architecture) • [Quick start](#-quick-start) • [Commands](#-chat-commands) • [Security](#-security)
 
@@ -34,8 +34,8 @@ A multi-user chat application written in Python. A threaded socket server connec
 
 | | Feature | Details |
 |:---:|---|---|
-| 🔐 | **Accounts** | Sign up and log in; passwords are stored as salted PBKDF2 hashes |
-| 🛡️ | **Encryption** | TLS between clients and server, HTTPS for the web app |
+| 🔐 | **Accounts** | Sign up with profile details, log in with mobile number and password (web); passwords are stored as salted PBKDF2 hashes |
+| 🛡️ | **Encryption** | TLS between clients and server, HTTPS when the web app is opened from other devices |
 | 💬 | **Chat rooms** | Everyone starts in `general` and can create or switch rooms |
 | 🤫 | **Private messages** | Send a message to one person |
 | 👍 | **Reactions** | Click a message in the web app to react with an emoji |
@@ -82,6 +82,11 @@ The desktop app uses Tkinter. On Linux you may need `sudo apt install python3-tk
 python make_cert.py
 ```
 
+> [!TIP]
+> Run `python start.py` to create the certificate, start the server and web app, and open the browser in one step. On Windows you can double-click `start.bat`.
+
+Or start each part yourself:
+
 **3. Start the server**
 
 ```bash
@@ -94,10 +99,10 @@ python server.py
 |---|---|
 | Desktop | `python main.py` |
 | Terminal | `python client.py` |
-| Web | `python web.py`, then open `https://localhost:8443` |
+| Web | `python web.py`, then open `http://localhost:8443` |
 
 > [!NOTE]
-> The browser warns about the certificate because you created it yourself.
+> On your own computer the web app uses plain `http`, so there is no warning. Other devices use `https`, and the browser warns because you created the certificate yourself.
 
 <details>
 <summary><b>🌍 Connect from other devices</b></summary>
@@ -151,6 +156,7 @@ Files and photos are not saved in history.
 ## 📂 Project structure
 
 ```text
+├── start.py          # starts server and web app together
 ├── server.py         # chat server
 ├── connection.py     # login shared by the clients
 ├── main.py           # starts the desktop app

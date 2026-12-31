@@ -20,16 +20,15 @@ A multi-user chat application written in Python. A threaded socket server connec
 
 ## 📸 Screenshots
 
-### Home page
+### 🏠 Home page
 <img src="docs/screenshots/home.png" alt="Home page" width="100%">
 
-| Web chat | Desktop app (dark mode) |
-|:---:|:---:|
-| <img src="docs/screenshots/web-chat.png" alt="Web chat" width="480"> | <img src="docs/screenshots/desktop.png" alt="Desktop app" width="360"> |
+### 💬 Web dashboard
+<img src="docs/screenshots/web-chat.png" alt="Web chat dashboard with rooms sidebar" width="100%">
 
-<div align="center">
-<img src="docs/screenshots/signup.png" alt="Sign up screen" width="420">
-</div>
+| 📱 Mobile view | 🔐 Sign up | 🖥️ Desktop app |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/mobile.png" alt="Chat on a phone screen" width="220"> | <img src="docs/screenshots/signup.png" alt="Sign up screen" width="300"> | <img src="docs/screenshots/desktop.png" alt="Desktop app in dark mode" width="300"> |
 
 ## ✨ Features
 
@@ -45,9 +44,10 @@ A multi-user chat application written in Python. A threaded socket server connec
 | 🟢 | **Live status** | Online users list and typing indicator |
 | 🔔 | **Notifications** | Unread count in the window or tab title |
 | 📎 | **File sharing** | Send files up to 2 MB from desktop or web; photos preview in the web app |
-| 🌙 | **Emoji and dark mode** | Emoji picker and theme button on desktop; web follows your system theme |
+| 🌙 | **Emoji and dark mode** | Emoji picker and light/dark theme button on desktop |
 | 🤖 | **AI assistant** | Ask `@bot` a question (optional, needs an Anthropic API key) |
 | 👮 | **Moderation** | Admins can kick, ban and unban |
+| 🎨 | **Web dashboard** | Purple glass design with a rooms sidebar, works on phones too |
 | 🚦 | **Limits** | Login rate limit and a cap on online users |
 
 ## 🏗 Architecture
@@ -125,6 +125,16 @@ $env:CHAT_ADMINS="YourName"          # Windows PowerShell
 ```
 </details>
 
+## 🌐 Using the web app
+
+| To do this | Do this |
+|---|---|
+| Switch room | Click a room in the sidebar, or type `/join <room>` |
+| React to a message | Click the message and pick an emoji; pick it again to remove it |
+| Send a file or photo | Click 📎 (up to 2 MB); photos preview in the chat |
+
+Files and photos are not saved in history.
+
 ## ⌨️ Chat commands
 
 | Command | What it does |
@@ -147,7 +157,7 @@ $env:CHAT_ADMINS="YourName"          # Windows PowerShell
 ├── layout.py         # Tkinter window
 ├── client.py         # terminal client
 ├── web.py            # web server and WebSocket bridge
-├── web/              # home page, chat page, photo
+├── web/              # home page, chat dashboard, images
 ├── bot.py            # @bot assistant
 ├── make_cert.py      # creates the TLS certificate
 ├── tests/            # pytest tests
